@@ -1,0 +1,35 @@
+module knight_rider(
+    input clk,          // 100 MHz clock on Basys 3
+    output reg [15:0] led
+);
+
+reg [23:0] counter = 0;  // counter for delay
+reg [3:0] position = 0;  // LED position (0-15)
+reg direction = 0;       // 0 = right, 1 = left
+
+always @(posedge clk) begin
+    counter <= counter + 1;
+
+    // Change LED every ~0.05 sec (faster visible speed)
+    if (counter == 5_000_000) begin
+        counter <= 0;
+
+        // Update direction and position
+        if(direction == 0) begin
+            if(position == 15)
+                direction <= 1;  // change direction to left
+            else
+                position <= position + 1;
+        end else begin
+            if(position == 0)
+                direction <= 0;  // change direction to right
+            else
+                position <= position - 1;
+        end
+
+        // Shift 1 to the current LED position
+        led <= 16'b0000_0000_0000_0001 << position;
+    end
+end
+
+endmodule
